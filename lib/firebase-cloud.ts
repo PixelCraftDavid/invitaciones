@@ -56,7 +56,7 @@ async function cloudMedia(input:Invitation):Promise<Invitation>{
 }
 export async function saveInvitationCloud(input:Invitation){
  const {db}=services(),user=await firebaseUser();if(!user||user.isAnonymous)throw new Error('Inicia sesión en Tu estudio para guardar una invitación en Firebase.');
- const saved=await cloudMedia(input),event={...saved,ownerUid:user.uid,deadlineAt:cutoff(saved)};
+ const saved=await cloudMedia(input),event={...saved,ownerUid:user.uid,deadlineAt:Timestamp.fromMillis(cutoff(saved))};
  await setDoc(doc(db,'invitations',saved.id),event);return saved;
 }
 export async function getInvitationCloud(id:string):Promise<Invitation|null>{
