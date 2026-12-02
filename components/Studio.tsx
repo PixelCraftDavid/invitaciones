@@ -22,7 +22,7 @@ export default function Studio() {
         const user=cloud?await firebaseUser():null;setCloudUser(user);const all = cloud?await listInvitationsCloud():repo.invitations(); setSaved(all); const params = new URLSearchParams(location.search);
         const id = params.get('invite') || params.get('id'); const theme = params.get('theme'); const requested = params.get('view');
         const item = id?(all.find(invitation => invitation.id === id)|| (cloud&&params.has('invite')?await getInvitationCloud(id):undefined)):undefined;
-        if (params.has('invite')) { if (item) { setData(item); setView('public'); } else { setView('home'); setError('No encontramos esta invitación. Comprueba el enlace o la configuración de Firebase.'); } }
+        if (params.has('invite')) { if (item) { setData(item); setView('public'); } else { setView('home'); setError(cloud ? 'No encontramos esta invitación. Comprueba el enlace, que esté guardada en Firestore y las reglas de lectura.' : 'Esta invitación solo está guardada en el navegador donde se creó. Configura Firebase y vuelve a guardarla para poder abrirla desde otros dispositivos.'); } }
         else if (theme && themes.some(item=>item.id===theme) && requested !== 'editor') { setData(demoInvitation(theme as ThemeId)); setView('public'); }
         else if (requested === 'editor') { if (item) setData(item); else if (theme && themes.some(item=>item.id===theme)) setData(previous => !previous.id && previous.theme === theme ? previous : demoInvitation(theme as ThemeId)); setView('editor'); }
         else if (requested === 'dashboard') { const selected = item || all[0]; if (selected) { setData(selected); setResponses(cloud?await listResponsesCloud(selected.id):repo.responses(selected.id)); } setView('dashboard'); }
