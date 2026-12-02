@@ -36,15 +36,16 @@ DESIGN.md describe el sistema vigente. ART-DIRECTION.md documenta referencias, a
 
 ## Firebase y Vercel
 
-El proyecto incluye un adaptador real de Firebase con Firestore para invitaciones y RSVP y Storage para fotografías y MP3. Cuando las variables de Firebase están configuradas, el enlace público carga el documento desde Firestore, el anfitrión inicia sesión con correo y contraseña para editar y consultar el panel, y los invitados guardan una respuesta privada bajo el evento con autenticación anónima. El panel no consulta respuestas desde la ruta pública. Sin credenciales, sigue funcionando la demostración local.
+El proyecto usa Firestore para invitaciones y RSVP y Vercel Blob para fotografías y MP3 compartidos. Cuando las variables de Firebase están configuradas, el enlace público carga el documento desde Firestore, el anfitrión inicia sesión con correo y contraseña para editar y consultar el panel, y los invitados guardan una respuesta privada bajo el evento con autenticación anónima. El panel no consulta respuestas desde la ruta pública. Sin credenciales, sigue funcionando la demostración local.
 
-1. En Firebase Console crea un proyecto, una app web, Firestore y Firebase Storage.
+1. En Firebase Console crea un proyecto, una app web y Firestore. No hace falta habilitar Firebase Storage.
 2. En Authentication habilita Email/Password y Anonymous. La pareja anfitriona crea su cuenta desde “Tu estudio”.
-3. Copia `.env.example` como `.env.local` y reemplaza sus cinco valores por los de tu app web y el bucket de Storage.
-4. Publica las reglas incluidas: `npx firebase-tools login`, `npx firebase-tools use --add`, y `npx firebase-tools deploy --only firestore:rules,storage`. Selecciona el proyecto que configuraste y su región al crear Firestore.
-5. Añade las mismas variables `NEXT_PUBLIC_FIREBASE_*` en Vercel y vuelve a desplegar. No añadas claves de cuenta de servicio al cliente ni a `NEXT_PUBLIC_`.
+3. Copia `.env.example` como `.env.local` y reemplaza los cuatro valores de Firebase de la app web.
+4. Publica las reglas incluidas: `npx firebase-tools login`, `npx firebase-tools use --add`, y `npx firebase-tools deploy --only firestore:rules`. Selecciona el proyecto que configuraste.
+5. En Vercel → Storage crea una tienda **Blob pública** y conéctala a este proyecto; marca la opción para añadir `BLOB_READ_WRITE_TOKEN` a las variables del proyecto. La app emite tokens de subida breves solo tras validar una sesión Firebase no anónima. Configura también las cuatro variables `NEXT_PUBLIC_FIREBASE_*` en Production y Preview y vuelve a desplegar.
+6. Para usar Blob desde local, conecta también el entorno Development a la tienda y trae las variables con `vercel env pull`. No publiques `BLOB_READ_WRITE_TOKEN` ni lo incluyas en variables `NEXT_PUBLIC_`.
 
-Las reglas dejan leer la ficha de evento y los archivos que necesita la invitación; las respuestas solo las puede leer el anfitrión autenticado y cada invitado solo puede editar su propio documento. Las reglas validan la fecha límite y el tope de acompañantes. El MP3 de hasta 20 MB y las fotos se guardan en Storage. El enlace copiado después de guardar sí apunta a una ficha compartible una vez conectados Firebase y el despliegue.
+Las reglas de Firestore validan la fecha límite y el tope de acompañantes; las respuestas solo las puede leer el anfitrión autenticado y cada invitado solo puede editar su propio documento. Las fotos optimizadas y los MP3 de hasta 20 MB se guardan en Blob. Los archivos tienen URL pública para que puedan verse/reproducirse desde la invitación; las respuestas RSVP permanecen privadas en Firestore. El enlace copiado después de guardar apunta a la ficha compartible una vez conectados Firebase, Blob y el despliegue.
 
 ## Límites
 
