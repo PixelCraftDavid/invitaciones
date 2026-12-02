@@ -1,0 +1,40 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /invitations/{invitationId} {
+      function host() { return request.auth != null && request.auth.uid == resource.data.ownerUid; }
+      allow get: if true;
+      allow list: if host();
+      allow create: if request.auth != null
+        && request.auth.token.firebase.sign_in_provider != 'anonymous'
+        && request.resource.data.ownerUid == request.auth.uid;
+      allow update: if host() && request.resource.data.ownerUid == resource.data.ownerUid;
+      allow delete: if host();
+
+      match /responses/{responseId} {
+        function invite() { return get(/databases/$(database)/documents/invitations/$(invitationId)).data; }
+        function owner() { return request.auth != null && request.auth.uid == invite().ownerUid; }
+        function validGuest() {
+          return request.auth != null
+            && request.resource.data.guestUid == request.auth.uid
+            && request.resource.data.id == responseId
+            && request.resource.data.name is string
+            && request.resource.data.name.size() > 0
+            && request.resource.data.name.size() <= 120
+            && request.resource.data.message is string
+            && request.resource.data.message.size() <= 600
+            && request.resource.data.attending is bool
+            && request.resource.data.companions is int
+            && request.resource.data.companions >= 0
+            && request.resource.data.companions <= (request.resource.data.attending && invite().companions == true ? invite().limit : 0)
+            && invite().deadlineAt > request.time;
+        }
+        allow get: if resource == null || owner() || (request.auth != null && resource.data.guestUid == request.auth.uid);
+        allow list: if owner();
+        allow create: if validGuest();
+        allow update: if owner() || (resource.data.guestUid == request.auth.uid && validGuest() && request.resource.data.guestUid == resource.data.guestUid);
+        allow delete: if owner();
+      }
+    }
+  }
+}

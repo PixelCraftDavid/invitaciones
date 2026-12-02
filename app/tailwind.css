@@ -1,0 +1,42 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@custom-variant dark (&:is(.dark *));
+
+/* Utilities precede the authored design system; existing invitations retain their identity. */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--ui-muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+}
+@layer base {
+  :root {
+    --background:#f5f1e8;--foreground:#191819;--card:#fcfaf4;--card-foreground:#191819;
+    --popover:#fcfaf4;--popover-foreground:#191819;--primary:#191819;--primary-foreground:#fff7ea;
+    --secondary:#d9ef83;--secondary-foreground:#1b2415;--ui-muted:#ece8df;--muted-foreground:#65605e;
+    --accent:#ed6e47;--accent-foreground:#261c16;--destructive:#a72c24;--border:#dcd7ce;--input:#c5bfb4;--ring:#bc4127;--radius:.375rem;
+  }
+  .dark {
+    --background:#11120f;--foreground:#ece4d2;--card:#1b1d17;--card-foreground:#ece4d2;
+    --popover:#1b1d17;--popover-foreground:#ece4d2;--primary:#d7c5a0;--primary-foreground:#20221a;
+    --secondary:#25271e;--secondary-foreground:#e1d7bf;--ui-muted:#25271e;--muted-foreground:#b9b4a5;
+    --accent:#d7c5a0;--accent-foreground:#20221a;--destructive:#f1a28e;--border:#514d3d;--input:#66624e;--ring:#d7c5a0;
+  }
+}

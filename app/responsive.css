@@ -1,0 +1,50 @@
+/* Shared width and viewport guardrails for the editor and its public invitations. */
+*,*::before,*::after{box-sizing:border-box}
+html,body{width:100%;min-width:320px;max-width:100%;overflow-x:clip}
+body{min-height:100svh}
+img,video,canvas,svg{max-width:100%}
+button,input,select,textarea{font:inherit}
+.studio-shell,.editor-view,.editor-controls,.editor-preview,.public-page,.invitation-world,.wedding-world,.wedding-content{min-width:0;max-width:100%}
+.editor-preview{overflow:hidden}
+.device-viewport{width:min(100%,390px);max-height:min(720px,78svh);overscroll-behavior:contain}
+.device-viewport.desktop{width:100%;max-height:min(760px,78svh)}
+.invitation-colophon{padding-inline:clamp(20px,5vw,48px)}
+.w-footer{padding-inline:clamp(20px,5vw,80px)}
+.w-hero-title,.w-hero-title h1,.w-hero-title h2,.w-hero-bottom,.w-story,.w-story>div,.w-rsvp,.w-rsvp-intro,.w-rsvp-form,.w-gifts,.w-gift-options-inner,.w-transfer{min-width:0;max-width:100%}
+.w-hero-title h1,.w-hero-title h2,.w-gifts h2,.w-rsvp-intro h2{overflow-wrap:anywhere}
+@media(max-width:767px){
+ .editor-view{display:flex;flex-direction:column}
+ .editor-controls,.editor-preview{width:100%;max-width:none}
+ .editor-preview{padding-inline:clamp(14px,5vw,26px)}
+ .preview-sticky{width:100%;max-width:620px}
+ .device-viewport{max-width:100%;max-height:70svh;border-width:4px;border-radius:20px}
+ .device-viewport.desktop{max-height:70svh}
+ .app-header,.w-topline{max-width:100vw}
+ .w-topline{gap:clamp(6px,2vw,14px)}
+ .w-story figure,.w-story figure img,.w-digital-pass,.w-pass-result,.w-bank-card{min-width:0;max-width:100%}
+ .w-story figure img{height:auto;aspect-ratio:4/5;object-fit:cover}
+ .w-map-links{flex-wrap:wrap}
+ .w-map-links>*{min-width:min(100%,150px)}
+ .invitation-colophon{padding-bottom:calc(35px + env(safe-area-inset-bottom,0px))}
+ .sticky-rsvp{right:clamp(12px,4vw,20px);max-width:calc(100vw - 28px)}
+}
+@media(max-width:359px){
+ .editor-controls,.dashboard-view,.catalog-view{padding-inline:18px}
+ .header-create{font-size:10px;padding-inline:9px}
+ .w-topline>span:nth-child(2){display:none}
+ .w-hero-title h1,.w-hero-title h2{font-size:clamp(42px,15vw,58px)}
+ .w-gifts,.w-rsvp{padding-inline:18px}
+ .w-moodboard{grid-template-columns:minmax(0,1fr)}
+ .w-dress-card{max-width:300px;width:100%;margin-inline:auto}
+}
+@media(prefers-reduced-motion:reduce){html:focus-within{scroll-behavior:auto}}
+.firebase-access{min-height:calc(100svh - 150px);display:grid;place-items:center;padding:40px 22px;background:#f5f1e8}
+.firebase-access-card{width:min(100%,480px);padding:clamp(26px,6vw,52px);background:#fcfaf5;border:1px solid #ded8cb;box-shadow:0 20px 70px #32271812}
+.firebase-access-kicker{font-size:10px;letter-spacing:2px;color:#7d6b51}
+.firebase-access-card h1{font:clamp(42px,10vw,66px)/.98 Editorial,Georgia,serif;letter-spacing:-.04em;margin:28px 0 20px}
+.firebase-access-card>p:not(.firebase-access-kicker){font-size:14px;line-height:1.8;color:#6e685d;margin-bottom:30px}
+.firebase-access-card label{margin:20px 0;font-size:12px}
+.firebase-access-card .button{width:100%;justify-content:center;min-height:52px;margin-top:6px}
+.firebase-access-switch{min-height:44px;margin-top:17px;text-decoration:underline;text-underline-offset:4px;font-size:12px}
+.firebase-access-card>small{display:block;margin-top:25px;font-size:10px;line-height:1.8;color:#777166}
+.firebase-access-error{padding:12px;background:#f8e2dd;color:#842e20;font-size:12px;line-height:1.7;margin-top:14px}

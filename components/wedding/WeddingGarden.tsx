@@ -1,0 +1,28 @@
+'use client';
+import {useEffect,useId,useRef,useState} from 'react';
+import {motion,useInView,useMotionValue,useSpring,useTransform} from 'motion/react';
+import {useWeddingReducedMotion} from './MotionPreference';
+import {useWeddingData} from './WeddingData';
+
+const bloomSpring={type:'spring' as const,duration:.5,bounce:.2};
+function Tulip({side}:{side:'left'|'right'}){
+ const id=useId(),{preview}=useWeddingData(),reduce=useWeddingReducedMotion();const [open,setOpen]=useState(false),[hover,setHover]=useState(false);const expanded=open||hover;
+ const x=useMotionValue(0),y=useMotionValue(0),sx=useSpring(x,{stiffness:180,damping:22,mass:.6}),sy=useSpring(y,{stiffness:180,damping:22,mass:.6});const transform=useTransform([sx,sy],([a,b])=>`perspective(900px) rotateY(${a}deg) rotateX(${b}deg)`);
+ return <motion.button type="button" className={`w-tulip w-tulip-${side}`} aria-pressed={open} aria-label={`Florecer tulipán ${side==='left'?'izquierdo':'derecho'}`} tabIndex={preview?-1:0} style={{transform:reduce?'none':transform}} onClick={()=>{if(!preview){setOpen(value=>!value);setHover(false);}}} onPointerMove={event=>{if(reduce||preview||event.pointerType!=='mouse')return;const rect=event.currentTarget.getBoundingClientRect();x.set(((event.clientX-rect.left)/rect.width-.5)*16);y.set(-((event.clientY-rect.top)/rect.height-.5)*10);}} onPointerEnter={event=>{if(!preview&&event.pointerType==='mouse'&&matchMedia('(hover:hover) and (pointer:fine)').matches)setHover(true);}} onPointerLeave={()=>{setHover(false);x.set(0);y.set(0);}} onBlur={()=>setHover(false)}>
+  <span className="w-tulip-breeze"><svg viewBox="0 0 280 570" fill="none" aria-hidden="true"><defs><linearGradient id={`${id}-stem`} x1="100" x2="170"><stop stopColor="#485847"/><stop offset=".5" stopColor="#8b9e72"/><stop offset="1" stopColor="#263a2c"/></linearGradient><linearGradient id={`${id}-leaf`} x1="35" y1="270" x2="190" y2="510" gradientUnits="userSpaceOnUse"><stop stopColor="#a0ad7b"/><stop offset=".45" stopColor="#586c45"/><stop offset="1" stopColor="#26372b"/></linearGradient><linearGradient id={`${id}-petal`} x1="65" y1="100" x2="192" y2="235" gradientUnits="userSpaceOnUse"><stop stopColor={side==='left'?'#fff2dd':'#eedbce'}/><stop offset=".45" stopColor={side==='left'?'#dfc49c':'#cca99d'}/><stop offset="1" stopColor={side==='left'?'#9f7b51':'#896a66'}/></linearGradient><linearGradient id={`${id}-inner`} x1="115" y1="70" x2="157" y2="224" gradientUnits="userSpaceOnUse"><stop stopColor="#fff6e7"/><stop offset=".6" stopColor="#e4cdb0"/><stop offset="1" stopColor="#9c8263"/></linearGradient></defs>
+  <path d="M139 563C154 436 107 341 141 205" stroke={`url(#${id}-stem)`} strokeWidth="7" strokeLinecap="round"/>
+  <path d="M141 500C79 449 25 359 35 284C49 324 126 349 141 500Z" fill={`url(#${id}-leaf)`}/><path d="M141 500C78 409 56 352 35 284" stroke="#b7bd8b" strokeOpacity=".28"/>
+  <path d="M142 449C218 371 237 284 233 251C181 282 145 372 142 449Z" fill={`url(#${id}-leaf)`}/><path d="M143 449C189 365 213 310 233 251" stroke="#d1ca9a" strokeOpacity=".22"/>
+  <g transform="rotate(-7 141 209)"><motion.path d="M140 222C87 192 90 110 116 67C141 76 165 128 158 186Z" fill={`url(#${id}-inner)`} style={{transformOrigin:'140px 218px'}} animate={{rotate:expanded?-15:0}} transition={reduce?{duration:0}:bloomSpring}/><motion.path d="M140 222C183 206 208 132 180 78C155 87 132 138 132 185Z" fill={`url(#${id}-inner)`} style={{transformOrigin:'140px 218px'}} animate={{rotate:expanded?20:0}} transition={reduce?{duration:0}:bloomSpring}/>
+  <motion.g style={{transformOrigin:'139px 220px'}} animate={{rotate:expanded?-28:0}} transition={reduce?{duration:0}:bloomSpring}><path d="M143 224C82 225 58 181 68 94C90 116 102 97 123 133C143 164 153 195 143 224Z" fill={`url(#${id}-petal)`} stroke="#f1dbba" strokeWidth=".6"/><path d="M140 216C116 170 91 132 71 102" stroke="#fff4de" strokeOpacity=".28"/></motion.g>
+  <motion.g style={{transformOrigin:'141px 222px'}} animate={{rotate:expanded?30:0}} transition={reduce?{duration:0}:bloomSpring}><path d="M138 225C197 225 220 173 209 91C187 116 167 112 154 140C141 166 133 197 138 225Z" fill={`url(#${id}-petal)`} stroke="#f1dbba" strokeWidth=".6"/><path d="M141 216C165 169 192 130 205 101" stroke="#fff4de" strokeOpacity=".24"/></motion.g>
+  <motion.path d="M140 230C103 224 91 181 118 124C124 111 134 103 140 93C163 120 179 165 166 197C160 213 151 224 140 230Z" fill={`url(#${id}-inner)`} stroke="#f1dbba" strokeWidth=".65" animate={{transform:expanded?'translateY(4px)':'translateY(0px)'}} transition={reduce?{duration:0}:bloomSpring}/>
+  <path d="M124 218Q140 230 159 216L144 244L133 243Z" fill="#71815a"/></g></svg></span>
+  <span className="w-tulip-touch"><i/> {open?'Un pequeño sí.':'Toca para florecer'}</span>
+ </motion.button>;
+}
+export function WeddingGarden(){
+ const reduce=useWeddingReducedMotion(),{preview}=useWeddingData(),ref=useRef<HTMLElement>(null),visible=useInView(ref),[awake,setAwake]=useState(true);
+ useEffect(()=>{const sync=()=>setAwake(!document.hidden);sync();document.addEventListener('visibilitychange',sync);return()=>document.removeEventListener('visibilitychange',sync);},[]);
+ return <section ref={ref} className="w-garden" data-running={!reduce&&!preview&&visible&&awake} aria-label="Nuestro jardín interactivo"><div className="w-garden-halo"/><Tulip side="left"/><div className="w-garden-poem"><p className="w-eyebrow">LO QUE CUIDAMOS, FLORECE</p><h2>Y contigo,<br/><em>todo florece.</em></h2><p>Como las cosas bonitas:<br/>sin prisa, con raíces y con amor.</p><span aria-hidden="true">✧</span></div><Tulip side="right"/></section>;
+}

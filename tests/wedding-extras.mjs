@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import {demoInvitation,getMusic,getWeddingGifts,validate,isGiftUrl} from '../lib/data.ts';
+import {toWeddingConfig} from '../lib/wedding.ts';
+import {validateMp3File,MAX_MP3_BYTES,audioDuration} from '../lib/audio-store.ts';
+import {FileMusicEngine} from '../lib/file-music-engine.ts';
+const mp3={name:'nuestra canción.mp3',type:'audio/mpeg',size:80_064},header=new Uint8Array([255,251,144,0]);
+assert.equal(validateMp3File(mp3,header),'');assert.equal(validateMp3File({...mp3,type:'',name:'CANCIÓN.MP3'},new Uint8Array([73,68,51])),'');
+assert.notEqual(validateMp3File({...mp3,size:MAX_MP3_BYTES+1},header),'');assert.notEqual(validateMp3File({...mp3,name:'audio.wav'},header),'');assert.notEqual(validateMp3File(mp3,new Uint8Array([82,73,70,70])),'');assert.notEqual(validateMp3File({...mp3,size:0},header),'');assert.equal(audioDuration(245.9),'4:05');
+const invitation=demoInvitation('wedding');assert.equal(getWeddingGifts(invitation).transferEnabled,false);assert.equal(getWeddingGifts(invitation).enabled,true);
+invitation.music='custom';invitation.customMusic={id:'file-a',name:mp3.name,size:mp3.size,duration:5,mime:'audio/mpeg'};assert.equal(getMusic(invitation),'custom');assert.equal(validate(invitation),'');assert.equal(toWeddingConfig(invitation).customMusic.id,'file-a');assert.notEqual(validate({...invitation,customMusic:undefined}),'');
+assert.equal(isGiftUrl('https://example.com/list?a=1'),true);assert.equal(isGiftUrl('javascript:alert(1)'),false);assert.equal(isGiftUrl('data:text/html,hello'),false);assert.equal(isGiftUrl('lista.com'),false);
+const gifts={...getWeddingGifts(invitation),listUrl:'javascript:alert(1)'};invitation.wedding.gifts=gifts;assert.notEqual(validate(invitation),'');gifts.listUrl='https://example.com/list';assert.equal(validate(invitation),'');gifts.transferEnabled=true;assert.notEqual(validate(invitation),'');Object.assign(gifts,{bank:'Banco de demostración',holder:'Pareja · Demo',account:'0000 0000 0000 0000 00',concept:'Regalo de boda'});assert.equal(validate(invitation),'');assert.equal(toWeddingConfig(invitation).gifts.concept,'Regalo de boda');
+console.log('Extras de boda: formato y límite MP3, herencia de datos, música propia, enlaces seguros y tarjeta de transferencia correctos.');
+const calls=[];const node=()=>({connect:()=>{},disconnect:()=>calls.push('disconnect')});
+globalThis.AudioContext=class{currentTime=3;destination={};createAnalyser(){return {...node(),fftSize:0};}createGain(){return {...node(),gain:{value:0,setTargetAtTime:(value)=>calls.push(['volume',value])}};}createMediaElementSource(){calls.push('source');return node();}resume(){calls.push('resume');return Promise.resolve();}close(){calls.push('close');return Promise.resolve();}};
+const audio={src:'',volume:1,currentTime:1.5,load(){},play(){calls.push('play');return Promise.resolve();},pause(){calls.push('pause');},removeAttribute(){this.src='';}};
+const engine=new FileMusicEngine(audio,new Blob([header],{type:'audio/mpeg'}));engine.volume(.45);const started=engine.play();assert.deepEqual(calls.slice(0,3),['source','resume','play'],'La reproducción se solicita antes de esperar una promesa');await started;engine.volume(.12);assert.ok(calls.some(call=>Array.isArray(call)&&call[1]===.12));engine.pause();assert.equal(audio.currentTime,1.5,'Pausar conserva la posición');await engine.play();assert.equal(calls.filter(call=>call==='source').length,1);engine.dispose();assert.equal(audio.src,'');assert.ok(calls.includes('close'));
+console.log('Motor MP3: gesto síncrono, volumen, pausa/reanudación, fuente única y liberación de recursos correctos.');
